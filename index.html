@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI少年启航 · 课程简报</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   ROOT TOKENS — change here to restyle all
+   ============================================ */
+:root {
+  --bg:        #080c14;
+  --bg-s:      #0d1320;      /* section alt bg */
+  --bg-card:   #0f1828;
+  --accent:    #00e5cc;
+  --accent-d:  rgba(0,229,204,0.13);
+  --accent-g:  rgba(0,229,204,0.22);
+  --blue:      #3b82f6;
+  --t1: #e8f4f8;             /* bright text */
+  --t2: rgba(232,244,248,.6);/* mid text */
+  --t3: rgba(232,244,248,.3);/* dim text */
+  --bd: rgba(232,244,248,.08);/* border */
+
+  --ff-d: 'Syne', sans-serif;
+  --ff-m: 'Space Mono', monospace;
+  --ff-b: 'Space Grotesk', sans-serif;
+
+  /* Compact spacing */
+  --px:  clamp(1.25rem, 5vw, 4rem);
+  --py:  clamp(2rem,   5vw, 4rem);
+  --g1:  clamp(.5rem,  1.2vw, 1rem);
+  --g2:  clamp(.9rem,  2vw,   1.75rem);
+  --g3:  clamp(1.4rem, 3vw,   2.75rem);
+
+  --fs-hero:  clamp(2.4rem, 7vw, 6.5rem);
+  --fs-h2:    clamp(1.3rem, 3vw, 2.5rem);
+  --fs-h3:    clamp(1rem,   2vw, 1.5rem);
+  --fs-body:  clamp(.72rem, 1.25vw, .95rem);
+  --fs-sm:    clamp(.62rem, 1vw,   .75rem);
+  --fs-label: clamp(.58rem, .9vw,  .68rem);
+  --r: clamp(8px, 1.2vw, 14px);
+}
+
+/* ============================================
+   RESET
+   ============================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--ff-b);
+  background: var(--bg);
+  color: var(--t1);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ============================================
+   GLOBAL GRID TEXTURE
+   ============================================ */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,229,204,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,204,.025) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+/* ============================================
+   PROGRESS BAR — sticky top
+   ============================================ */
+#prog {
+  position: fixed; top: 0; left: 0; z-index: 200;
+  height: 3px; width: 0%;
+  background: linear-gradient(90deg, var(--accent), rgba(0,229,204,.4));
+  transition: width .15s ease;
+}
+
+/* ============================================
+   STICKY TOP NAV
+   ============================================ */
+#topnav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,12,20,.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--bd);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem var(--px);
+  gap: 1rem;
+}
+#topnav .nav-logo {
+  font-family: var(--ff-m);
+  font-size: var(--fs-label);
+  color: var(--accent);
+  letter-spacing: .18em;
+  white-space: nowrap;
+}
+#topnav .nav-links {
+  display: flex; gap: clamp(.5rem, 2vw, 1.5rem);
+  flex-wrap: wrap;
+  list-style: none;
+}
+#topnav .nav-links a {
+  font-family: var(--ff-m);
+  font-size: var(--fs-label);
+  color: var(--t3);
+  text-decoration: none;
+  letter-spacing: .08em;
+  transition: color .2s;
+}
+#topnav .nav-links a:hover,
+#topnav .nav-links a.active { color: var(--accent); }
+
+/* ============================================
+   SECTION WRAPPER
+   ============================================ */
+.sec {
+  position: relative; z-index: 1;
+  padding: var(--py) var(--px);
+  border-bottom: 1px solid var(--bd);
+}
+.sec.alt { background: var(--bg-s); }
+
+/* Section eyebrow */
+.eyebrow {
+  font-family: var(--ff-m);
+  font-size: var(--fs-label);
+  color: var(--accent);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  margin-bottom: var(--g1);
+}
+.eyebrow::before { content: '▶ '; }
+
+/* ============================================
+   REVEAL ANIMATIONS (scroll-triggered)
+   ============================================ */
+.rv {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .55s cubic-bezier(.16,1,.3,1),
+              transform .55s cubic-bezier(.16,1,.3,1);
+}
+.rv.in { opacity: 1; transform: none; }
+.rv.d1 { transition-delay: .08s; }
+.rv.d2 { transition-delay: .16s; }
+.rv.d3 { transition-delay: .24s; }
+.rv.d4 { transition-delay: .32s; }
+.rv.d5 { transition-delay: .40s; }
+.rv.d6 { transition-delay: .46s; }
+.rv.d7 { transition-delay: .52s; }
+.rv.d8 { transition-delay: .58s; }
+.rv.d9 { transition-delay: .64s; }
+.rv.d10 { transition-delay: .70s; }
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; }
+}
+
+/* ============================================
+   SHARED COMPONENTS
+   ============================================ */
+.pill {
+  display: inline-flex; align-items: center; gap: .3em;
+  background: var(--accent-d);
+  border: 1px solid rgba(0,229,204,.2);
+  color: var(--accent);
+  font-family: var(--ff-m);
+  font-size: var(--fs-label);
+  padding: .3em .75em;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--bd);
+  border-radius: var(--r);
+  padding: clamp(.9rem, 2vw, 1.6rem);
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: .55;
+}
+
+/* ============================================
+   S0: HERO
+   ============================================ */
+#s0 {
+  min-height: 82vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: calc(var(--py) * 1.2);
+  position: relative; overflow: hidden;
+}
+#s0::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 50% at 20% 65%, rgba(0,200,178,.13) 0%, transparent 65%),
+    radial-gradient(ellipse 35% 35% at 78% 22%, rgba(59,130,246,.09) 0%, transparent 60%);
+}
+#s0 .hero-meta {
+  display: flex; align-items: center; gap: var(--g2);
+  margin-bottom: var(--g2);
+}
+#s0 h1 {
+  font-family: var(--ff-d);
+  font-size: var(--fs-hero);
+  font-weight: 800;
+  line-height: .96;
+  letter-spacing: -.04em;
+  color: var(--t1);
+  margin-bottom: var(--g2);
+}
+#s0 h1 em { font-style: normal; color: var(--accent); }
+#s0 .tagline {
+  font-size: clamp(.82rem, 1.8vw, 1.2rem);
+  color: var(--t2);
+  max-width: 560px;
+  line-height: 1.65;
+  margin-bottom: var(--g3);
+}
+#s0 .stats-row {
+  display: flex;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  flex-wrap: wrap;
+}
+#s0 .st-num {
+  font-family: var(--ff-d);
+  font-size: clamp(1.8rem, 4.5vw, 3.8rem);
+  font-weight: 800;
+  color: var(--t1);
+  line-height: 1;
+}
+#s0 .st-lbl {
+  font-family: var(--ff-m);
+  font-size: var(--fs-label);
+  color: var(--t3);
+  letter-spacing: .08em;
+  margin-top: .2em;
+}
+#s0 .sys-bar {
+  position: absolute; top: var(--g2); right: var(--px);
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--t3); text-align: right; line-height: 1.9;
+}
+#s0 .sys-bar span { color: var(--accent); }
+
+/* ============================================
+   S1: PHILOSOPHY — 3 cols
+   ============================================ */
+#s1 h2 {
+  font-family: var(--ff-d);
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  margin-bottom: var(--g3);
+}
+#s1 h2 em { font-style: normal; color: var(--accent); }
+#s1 .phil-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--g2);
+}
+@media (max-width: 640px) { #s1 .phil-grid { grid-template-columns: 1fr; } }
+.phil-card {
+  background: var(--bg-card);
+  border: 1px solid var(--bd);
+  border-radius: var(--r);
+  padding: clamp(1rem, 2.2vw, 1.8rem);
+  display: flex; flex-direction: column; gap: var(--g1);
+  position: relative; overflow: hidden;
+  transition: border-color .25s;
+}
+.phil-card:hover { border-color: rgba(0,229,204,.25); }
+.phil-card .bg-num {
+  position: absolute; top: -.1em; right: .05em;
+  font-family: var(--ff-d); font-size: clamp(4rem, 8vw, 7rem);
+  font-weight: 800; color: rgba(0,229,204,.06);
+  line-height: 1; user-select: none; pointer-events: none;
+}
+.phil-card .icon { font-size: clamp(1.4rem, 2.5vw, 2rem); }
+.phil-card h3 {
+  font-family: var(--ff-d);
+  font-size: var(--fs-h3);
+  font-weight: 700; color: var(--t1);
+}
+.phil-card p { font-size: var(--fs-body); color: var(--t2); line-height: 1.6; }
+.phil-card .tag {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--accent); margin-top: auto; padding-top: var(--g1);
+  border-top: 1px solid var(--bd);
+}
+
+/* ============================================
+   S2: RHYTHM — 4 cols
+   ============================================ */
+#s2 .rhythm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--g2);
+  margin-top: var(--g3);
+}
+@media (max-width: 700px) { #s2 .rhythm-grid { grid-template-columns: repeat(2, 1fr); } }
+.rhy-card {
+  background: var(--bg-card);
+  border: 1px solid var(--bd);
+  border-radius: var(--r);
+  padding: clamp(.9rem, 2vw, 1.6rem);
+  display: flex; flex-direction: column; gap: .5em;
+  position: relative; overflow: hidden;
+}
+.rhy-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.rhy-card:nth-child(1)::before { background: #ff7c5c; }
+.rhy-card:nth-child(2)::before { background: #fbbf24; }
+.rhy-card:nth-child(3)::before { background: var(--accent); }
+.rhy-card:nth-child(4)::before { background: #a78bfa; }
+.rhy-card .mins {
+  font-family: var(--ff-m); font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+  font-weight: 700; color: var(--t1); line-height: 1;
+}
+.rhy-card .mins span {
+  font-size: var(--fs-label); color: var(--t3); font-weight: 400;
+  letter-spacing: .1em; display: inline; margin-left: .2em;
+}
+.rhy-card h3 {
+  font-family: var(--ff-d); font-size: clamp(.85rem, 1.6vw, 1.2rem);
+  font-weight: 700; color: var(--t1);
+}
+.rhy-card p { font-size: var(--fs-sm); color: var(--t2); line-height: 1.55; }
+.rhy-card .eg {
+  font-family: var(--ff-m); font-size: var(--fs-label); color: var(--t3);
+  margin-top: auto; padding-top: .5em; border-top: 1px solid var(--bd);
+}
+
+/* ============================================
+   S3: COURSE MAP — 5×2 grid
+   ============================================ */
+#s3 h2 { font-family: var(--ff-d); font-size: var(--fs-h2); font-weight: 800;
+  letter-spacing: -.03em; margin-bottom: var(--g3); }
+#s3 h2 em { font-style: normal; color: var(--accent); }
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--g1);
+}
+@media (max-width: 700px) { .map-grid { grid-template-columns: repeat(2, 1fr); } }
+.map-item {
+  background: var(--bg-card);
+  border: 1px solid var(--bd);
+  border-radius: var(--r);
+  padding: clamp(.7rem, 1.5vw, 1.1rem);
+  cursor: default;
+  transition: border-color .2s, background .2s;
+}
+.map-item:hover { border-color: rgba(0,229,204,.22); background: #111d2e; }
+.map-item .cn {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--accent); margin-bottom: .3em;
+}
+.map-item .ct {
+  font-family: var(--ff-d); font-size: clamp(.72rem, 1.3vw, .95rem);
+  font-weight: 700; color: var(--t1); line-height: 1.2; margin-bottom: .3em;
+}
+.map-item .cs {
+  font-size: clamp(.58rem, 1vw, .7rem); color: var(--t3); line-height: 1.4;
+}
+
+/* ============================================
+   S4–S8: COURSE PAIRS
+   ============================================ */
+.pair-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: var(--g2); margin-bottom: var(--g2); flex-wrap: wrap;
+}
+.pair-header h2 {
+  font-family: var(--ff-d); font-size: var(--fs-h2); font-weight: 800;
+  letter-spacing: -.03em; line-height: 1.1;
+}
+.pair-header h2 em { font-style: normal; color: var(--accent); }
+.pair-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--g2);
+}
+@media (max-width: 640px) { .pair-grid { grid-template-columns: 1fr; } }
+.pair-card {
+  background: var(--bg-card); border: 1px solid var(--bd);
+  border-radius: var(--r);
+  padding: clamp(1rem, 2.2vw, 1.8rem);
+  display: flex; flex-direction: column; gap: var(--g1);
+  position: relative; overflow: hidden;
+}
+.pair-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent); opacity: .5;
+}
+.pair-card .pc-num {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--accent); letter-spacing: .12em;
+}
+.pair-card h3 {
+  font-family: var(--ff-d); font-size: var(--fs-h3); font-weight: 700;
+  color: var(--t1); line-height: 1.2;
+}
+.pair-card .sub {
+  font-size: var(--fs-sm); color: var(--accent); font-weight: 500;
+}
+.pair-card .desc {
+  font-size: var(--fs-body); color: var(--t2); line-height: 1.6;
+}
+.pair-card .act {
+  margin-top: auto;
+  background: var(--accent-d); border: 1px solid rgba(0,229,204,.15);
+  border-radius: calc(var(--r) - 2px);
+  padding: clamp(.55rem, 1.2vw, .9rem) clamp(.7rem, 1.5vw, 1.1rem);
+}
+.pair-card .act-lbl {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--accent); margin-bottom: .25em;
+}
+.pair-card .act-txt {
+  font-size: var(--fs-sm); color: var(--t2); line-height: 1.5;
+}
+
+/* ============================================
+   S9: HANDS-ON LAB
+   ============================================ */
+#s9 h2 { font-family: var(--ff-d); font-size: var(--fs-h2); font-weight: 800;
+  letter-spacing: -.03em; margin-bottom: var(--g3); }
+#s9 h2 em { font-style: normal; color: var(--accent); }
+.lab-wrap {
+  display: grid; grid-template-columns: 1fr 2.2fr; gap: var(--g2);
+  align-items: start;
+}
+@media (max-width: 640px) { .lab-wrap { grid-template-columns: 1fr; } }
+.lab-big {
+  background: var(--bg-card); border: 1px solid var(--bd);
+  border-radius: var(--r);
+  padding: clamp(1.2rem, 3vw, 2.5rem);
+  display: flex; flex-direction: column;
+  align-items: center; text-align: center; gap: var(--g1);
+  position: relative; overflow: hidden;
+}
+.lab-big::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0,229,204,.07), transparent 70%);
+}
+.lab-big .big-n {
+  font-family: var(--ff-d); font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 800; color: var(--accent); line-height: 1; position: relative;
+}
+.lab-big .big-l {
+  font-family: var(--ff-m); font-size: var(--fs-sm); color: var(--t3);
+  letter-spacing: .1em;
+}
+.lab-big .big-d { font-size: var(--fs-body); color: var(--t2); line-height: 1.55; position: relative; }
+.lab-list { display: flex; flex-direction: column; gap: var(--g1); }
+.lab-row {
+  background: var(--bg-card); border: 1px solid var(--bd);
+  border-radius: calc(var(--r) - 2px);
+  padding: clamp(.6rem, 1.3vw, 1rem) clamp(.8rem, 1.6vw, 1.3rem);
+  display: flex; align-items: center; gap: var(--g2);
+  transition: border-color .2s, transform .2s;
+}
+.lab-row:hover { border-color: rgba(0,229,204,.22); transform: translateX(3px); }
+.lab-row .ln {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--accent); min-width: 2.2em;
+}
+.lab-row .lt { font-size: var(--fs-body); color: var(--t2); flex: 1; }
+.lab-row .ll {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--t3); white-space: nowrap;
+}
+
+/* ============================================
+   S10: SCORE BARS
+   ============================================ */
+#s10 .score-wrap {
+  display: grid; grid-template-columns: 1fr 2fr; gap: var(--g2);
+  align-items: start; margin-top: var(--g3);
+}
+@media (max-width: 640px) { #s10 .score-wrap { grid-template-columns: 1fr; } }
+.score-total {
+  background: var(--bg-card); border: 1px solid rgba(0,229,204,.22);
+  border-radius: var(--r);
+  padding: clamp(1.2rem, 3vw, 2.5rem);
+  display: flex; flex-direction: column;
+  align-items: center; text-align: center; gap: var(--g1);
+  position: relative; overflow: hidden;
+}
+.score-total::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center bottom, rgba(0,229,204,.09), transparent 60%);
+}
+.score-total .big-s {
+  font-family: var(--ff-d); font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 800; color: var(--accent); line-height: 1; position: relative;
+}
+.score-total .oof {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--t3); letter-spacing: .15em; position: relative;
+}
+.score-total .sdesc {
+  font-size: var(--fs-sm); color: var(--t2); max-width: 180px;
+  line-height: 1.6; position: relative;
+}
+.score-bars { display: flex; flex-direction: column; gap: var(--g1); justify-content: center; }
+.sb-row {
+  display: grid; grid-template-columns: auto 1fr auto;
+  align-items: center; gap: var(--g2);
+}
+.sb-name { font-size: var(--fs-sm); color: var(--t2); min-width: 8em; white-space: nowrap; }
+.sb-track {
+  height: 5px; background: var(--bd); border-radius: 3px; overflow: hidden;
+}
+.sb-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, rgba(0,229,204,.45), var(--accent));
+  width: 0%; transition: width 1.1s cubic-bezier(.16,1,.3,1);
+}
+.sb-fill.in { width: var(--w, 80%); }
+.sb-val {
+  font-family: var(--ff-m); font-size: var(--fs-sm);
+  color: var(--accent); min-width: 2.2em; text-align: right;
+}
+#s10 h2 { font-family: var(--ff-d); font-size: var(--fs-h2); font-weight: 800;
+  letter-spacing: -.03em; }
+#s10 h2 em { font-style: normal; color: var(--accent); }
+
+/* ============================================
+   S11: CLOSING
+   ============================================ */
+#s11 {
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+#s11::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 50% 55% at 50% 50%, rgba(0,200,178,.1) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 35% at 15% 80%, rgba(59,130,246,.07) 0%, transparent 55%);
+  pointer-events: none;
+}
+#s11 .closing-label {
+  font-family: var(--ff-m); font-size: var(--fs-label);
+  color: var(--accent); letter-spacing: .25em; text-transform: uppercase;
+  margin-bottom: var(--g2);
+}
+#s11 .closing-label::before { content: '▶ '; }
+#s11 h2 {
+  font-family: var(--ff-d); font-size: clamp(2.2rem, 6.5vw, 6rem);
+  font-weight: 800; letter-spacing: -.04em; line-height: 1;
+  color: var(--t1); margin-bottom: var(--g2);
+}
+#s11 h2 em { font-style: normal; color: var(--accent); }
+#s11 .close-desc {
+  font-size: clamp(.82rem, 1.7vw, 1.1rem); color: var(--t2);
+  max-width: 500px; margin: 0 auto var(--g3); line-height: 1.7;
+}
+#s11 .pills-row {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
+  margin-bottom: var(--g3);
+}
+#s11 .quote {
+  display: inline-block; max-width: 520px;
+  border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0;
+  background: rgba(0,229,204,.04); border-top: 1px solid var(--bd); border-right: 1px solid var(--bd); border-bottom: 1px solid var(--bd);
+  padding: clamp(.9rem, 2vw, 1.4rem) clamp(1rem, 2.2vw, 1.8rem);
+  text-align: left;
+}
+#s11 .quote p {
+  font-family: var(--ff-d); font-size: clamp(.82rem, 1.6vw, 1.05rem);
+  color: var(--t2); font-style: italic; line-height: 1.6;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+footer {
+  position: relative; z-index: 1;
+  padding: var(--g2) var(--px);
+  border-top: 1px solid var(--bd);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .5rem;
+}
+footer span {
+  font-family: var(--ff-m); font-size: var(--fs-label); color: var(--t3);
+}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="prog"></div>
+
+<!-- Sticky top nav -->
+<nav id="topnav">
+  <div class="nav-logo">AI_JUNIOR_LAUNCH</div>
+  <ul class="nav-links">
+    <li><a href="#s0">简介</a></li>
+    <li><a href="#s1">理念</a></li>
+    <li><a href="#s2">节奏</a></li>
+    <li><a href="#s3">课程图</a></li>
+    <li><a href="#s4">课1–2</a></li>
+    <li><a href="#s6">课5–6</a></li>
+    <li><a href="#s8">课9–10</a></li>
+    <li><a href="#s9">实验室</a></li>
+    <li><a href="#s10">评分</a></li>
+  </ul>
+</nav>
+
+
+<!-- ====================================================
+     HERO
+     ==================================================== -->
+<section class="sec" id="s0">
+  <div class="sys-bar rv d1">
+    课程状态: <span>就绪</span><br>
+    节数: <span>10</span> &nbsp;|&nbsp; 适龄: <span>8–14岁</span>
+  </div>
+
+  <div class="eyebrow rv">人工智能启蒙课程 · 课程简报</div>
+  <h1 class="rv d1">AI少年<br><em>启航</em></h1>
+  <p class="tagline rv d2">
+    从图灵的伟大追问到 AI 智能体协作，带领 8–14 岁的年轻探索者在体验中激发兴趣，在创造中遇见未来。
+  </p>
+
+  <div class="stats-row rv d3">
+    <div>
+      <div class="st-num">10</div>
+      <div class="st-lbl">节系统课程</div>
+    </div>
+    <div>
+      <div class="st-num">90'</div>
+      <div class="st-lbl">每节时长</div>
+    </div>
+    <div>
+      <div class="st-num">25+</div>
+      <div class="st-lbl">动手项目</div>
+    </div>
+    <div>
+      <div class="st-num">8.8</div>
+      <div class="st-lbl">综合评分</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     TEACHING PHILOSOPHY
+     ==================================================== -->
+<section class="sec alt" id="s1">
+  <div class="eyebrow rv">核心理念</div>
+  <h2 class="rv d1">不是教孩子"学 AI"，<br>而是让 AI 成为<em>探索世界的新工具</em></h2>
+
+  <div class="phil-grid">
+    <div class="phil-card rv d2">
+      <div class="bg-num">01</div>
+      <div class="icon">🎮</div>
+      <h3>游戏化学习</h3>
+      <p>零说教，每个知识点都有游戏或互动体验作为载体。孩子是在"玩中学"，而非"听中学"。</p>
+      <div class="tag">↳ 开场热身 · 角色扮演 · 竞赛挑战</div>
+    </div>
+    <div class="phil-card rv d3">
+      <div class="bg-num">02</div>
+      <div class="icon">🔬</div>
+      <h3>项目驱动</h3>
+      <p>每节课超过 40 分钟的动手时间，从体验→模仿→创造，形成完整学习闭环，每节都能带走作品。</p>
+      <div class="tag">↳ 训练模型 · 生成作品 · 设计方案</div>
+    </div>
+    <div class="phil-card rv d4">
+      <div class="bg-num">03</div>
+      <div class="icon">🌱</div>
+      <h3>全人培养</h3>
+      <p>不只教技术，更注重批判性思维、伦理意识、团队协作和自我表达，为未来打开一扇门。</p>
+      <div class="tag">↳ AI 伦理 · 创意表达 · 班级 AI 公约</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     LESSON RHYTHM
+     ==================================================== -->
+<section class="sec" id="s2">
+  <div class="eyebrow rv">每节课节奏</div>
+  <div class="rv d1" style="font-family:var(--ff-d);font-size:var(--fs-h2);font-weight:800;letter-spacing:-.03em;line-height:1.1;">
+    四段式框架，<em style="font-style:normal;color:var(--accent)">节奏永不枯燥</em>
+  </div>
+
+  <div class="rhythm-grid">
+    <div class="rhy-card rv d2">
+      <div class="mins">10 <span>分钟</span></div>
+      <h3>开场热身</h3>
+      <p>趣味游戏或视频引入，在好奇心最强的时候抓住注意力</p>
+      <div class="eg">蒙眼猜物 / 传话游戏 / 人体神经网络</div>
+    </div>
+    <div class="rhy-card rv d3">
+      <div class="mins">25 <span>分钟</span></div>
+      <h3>知识探索</h3>
+      <p>核心概念讲解，穿插互动问答，用生活类比消除技术神秘感</p>
+      <div class="eg">像素的秘密 / 神经网络如何学习</div>
+    </div>
+    <div class="rhy-card rv d4">
+      <div class="mins">40 <span>分钟</span></div>
+      <h3>动手实验室</h3>
+      <p>项目实操，小组协作，完成真实 AI 挑战，基础+进阶双通道</p>
+      <div class="eg">训练手势识别 AI / 可视化神经网络</div>
+    </div>
+    <div class="rhy-card rv d5">
+      <div class="mins">15 <span>分钟</span></div>
+      <h3>分享与反思</h3>
+      <p>展示作品、互评投票、写 AI 探索日志，让收获落地成长</p>
+      <div class="eg">AI 艺术展 / 最佳故事奖 / 探索日志</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     COURSE MAP
+     ==================================================== -->
+<section class="sec alt" id="s3">
+  <div class="eyebrow rv">课程地图</div>
+  <h2 class="rv d1" style="font-family:var(--ff-d);font-size:var(--fs-h2);font-weight:800;letter-spacing:-.03em;margin-bottom:var(--g3);">
+    10节课，<em style="font-style:normal;color:var(--accent)">完整旅程</em>
+  </h2>
+
+  <div class="map-grid">
+    <div class="map-item rv d2"><div class="cn">课 01</div><div class="ct">AI 是什么？</div><div class="cs">发展历程全览，初次 AI 对话</div></div>
+    <div class="map-item rv d3"><div class="cn">课 02</div><div class="ct">AI 的眼睛</div><div class="cs">计算机视觉，训练图像识别</div></div>
+    <div class="map-item rv d4"><div class="cn">课 03</div><div class="ct">AI 的耳朵和嘴巴</div><div class="cs">语音+NLP，Prompt 工程</div></div>
+    <div class="map-item rv d5"><div class="cn">课 04</div><div class="ct">AI 的大脑</div><div class="cs">神经网络，可视化实验室</div></div>
+    <div class="map-item rv d6"><div class="cn">课 05</div><div class="ct">AI 会画画</div><div class="cs">生成式 AI，AI 艺术工作室</div></div>
+    <div class="map-item rv d2"><div class="cn">课 06</div><div class="ct">AI 学会打游戏</div><div class="cs">强化学习，关卡设计挑战</div></div>
+    <div class="map-item rv d3"><div class="cn">课 07</div><div class="ct">AI 组队出击</div><div class="cs">多 Agent 协作，前沿智能体</div></div>
+    <div class="map-item rv d4"><div class="cn">课 08</div><div class="ct">AI 的双刃剑</div><div class="cs">伦理·偏见·安全，制定公约</div></div>
+    <div class="map-item rv d5"><div class="cn">课 09</div><div class="ct">AI 改变世界</div><div class="cs">医疗·太空·环保，方案设计</div></div>
+    <div class="map-item rv d6"><div class="cn">课 10</div><div class="ct">毕业展示</div><div class="cs">AI 作品集，时间胶囊，宣言</div></div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     COURSES 1–2
+     ==================================================== -->
+<section class="sec" id="s4">
+  <div class="pair-header">
+    <div>
+      <div class="eyebrow rv">课程详览 01–02</div>
+      <h2 class="rv d1">历史与视觉：<em>看见 AI 的世界</em></h2>
+    </div>
+    <span class="pill rv d2">第一章 · 感知入门</span>
+  </div>
+  <div class="pair-grid">
+    <div class="pair-card rv d2">
+      <div class="pc-num">课 01 · 90分钟</div>
+      <h3>AI 是什么？从"聪明的石头"到会思考的机器</h3>
+      <div class="sub">↳ 历史时间旅行 + 首次 AI 对话体验</div>
+      <div class="desc">图灵测试 → 深蓝大战 → AlphaGo → ChatGPT，用简化版"图灵测试"小游戏让学生亲身体验人机边界。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">用 AI 写藏头诗、设计超级英雄，追问 AI"你真的理解我吗？"</div>
+      </div>
+    </div>
+    <div class="pair-card rv d3">
+      <div class="pc-num">课 02 · 90分钟</div>
+      <h3>AI 的眼睛——计算机视觉的奇妙世界</h3>
+      <div class="sub">↳ 像素密码 + 图像识别模型训练</div>
+      <div class="desc">从像素到语义——AI 通过学习数千张猫的图片，记住"猫的特征模式"。开场用蒙眼猜物体验感知的困难。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">Google Teachable Machine：训练 AI 识别手势，和 AI 实时玩剪刀石头布！</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     COURSES 3–4
+     ==================================================== -->
+<section class="sec alt" id="s5">
+  <div class="pair-header">
+    <div>
+      <div class="eyebrow rv">课程详览 03–04</div>
+      <h2 class="rv d1">语言与大脑：<em>AI 如何理解你</em></h2>
+    </div>
+    <span class="pill rv d2">第二章 · 理解语言</span>
+  </div>
+  <div class="pair-grid">
+    <div class="pair-card rv d2">
+      <div class="pc-num">课 03 · 90分钟</div>
+      <h3>AI 的耳朵和嘴巴——自然语言处理</h3>
+      <div class="sub">↳ 大语言模型原理 + Prompt 工程初体验</div>
+      <div class="desc">传话游戏引入语言理解的难度。大模型像"读了整个互联网，能预测下一个词"的超级联想功能。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">人机合作故事接龙；3种 Prompt 方式对比输出差异——问得好才能答得好。</div>
+      </div>
+    </div>
+    <div class="pair-card rv d3">
+      <div class="pc-num">课 04 · 90分钟</div>
+      <h3>AI 的大脑——揭秘神经网络</h3>
+      <div class="sub">↳ 可视化实验 + 调参小组竞赛</div>
+      <div class="desc">全班玩"人体神经网络"——8人站成3排，传递动物信息，体验神经元如何逐层加工。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">TensorFlow Playground：调整神经元数量、层数、学习率，用最少参数分开数据点。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     COURSES 5–6
+     ==================================================== -->
+<section class="sec" id="s6">
+  <div class="pair-header">
+    <div>
+      <div class="eyebrow rv">课程详览 05–06</div>
+      <h2 class="rv d1">创造与博弈：<em>AI 的想象力</em></h2>
+    </div>
+    <span class="pill rv d2">第三章 · 生成与决策</span>
+  </div>
+  <div class="pair-grid">
+    <div class="pair-card rv d2">
+      <div class="pc-num">课 05 · 90分钟</div>
+      <h3>AI 会画画——生成式 AI 与创意爆炸</h3>
+      <div class="sub">↳ 扩散模型原理 + AI 艺术工作室</div>
+      <div class="desc">扩散模型 = 从"噪点"一步步洗出图片。你的文字是导航仪，AI 朝着你描述的方向还原画面。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">为自己的超级英雄 AI 绘制肖像；创作 4 格漫画；举办班级 AI 艺术展投票。</div>
+      </div>
+    </div>
+    <div class="pair-card rv d3">
+      <div class="pc-num">课 06 · 90分钟</div>
+      <h3>AI 学会打游戏——强化学习</h3>
+      <div class="sub">↳ 奖励机制设计 + 自定义关卡挑战</div>
+      <div class="desc">"训练师"游戏：只通过掌声引导同学完成动作——这就是强化学习的核心。探索 vs 利用的永恒困境。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">设计迷宫关卡+奖励规则，观察 AI 在不同规则下如何变得"谨慎"或"冒险"。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     COURSES 7–8
+     ==================================================== -->
+<section class="sec alt" id="s7">
+  <div class="pair-header">
+    <div>
+      <div class="eyebrow rv">课程详览 07–08</div>
+      <h2 class="rv d1">协作与责任：<em>前沿与边界</em></h2>
+    </div>
+    <span class="pill rv d2">第四章 · 深水区</span>
+  </div>
+  <div class="pair-grid">
+    <div class="pair-card rv d2">
+      <div class="pc-num">课 07 · 90分钟</div>
+      <h3>AI 组队出击——多 Agent 智能体协作</h3>
+      <div class="sub">↳ 最新前沿 · Agent = 规划 + 工具 + 行动</div>
+      <div class="desc">从"问答机器"到"自主助手"。无声拼图体验协作难度，再模拟4种 Agent 分工：规划→搜索→创意→审核。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">小组角色扮演 4 种 Agent，合力完成"AI 科技节方案"并做 3 分钟路演。</div>
+      </div>
+    </div>
+    <div class="pair-card rv d3">
+      <div class="pc-num">课 08 · 90分钟</div>
+      <h3>AI 的双刃剑——伦理·偏见·安全</h3>
+      <div class="sub">↳ 批判性思维 · 负责任使用 AI</div>
+      <div class="desc">自动驾驶两难困境引入；学习识别 AI 偏见、Deepfake 鉴定技巧，深度讨论隐私与安全边界。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">揪出 AI 偏见测试 + Deepfake 侦探鉴定 + 全班投票通过"班级 AI 使用公约"。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     COURSES 9–10
+     ==================================================== -->
+<section class="sec" id="s8">
+  <div class="pair-header">
+    <div>
+      <div class="eyebrow rv">课程详览 09–10</div>
+      <h2 class="rv d1">应用与启程：<em>连接未来</em></h2>
+    </div>
+    <span class="pill rv d2">第五章 · 大结局</span>
+  </div>
+  <div class="pair-grid">
+    <div class="pair-card rv d2">
+      <div class="pc-num">课 09 · 90分钟</div>
+      <h3>AI 改变世界——从医疗到太空探索</h3>
+      <div class="sub">↳ 未来职业拍卖会 · AI 解决方案设计</div>
+      <div class="desc">用"未来币"竞拍 AI 职业；深探医疗/太空/环保/教育四大领域；小组设计真实社会问题 AI 方案。</div>
+      <div class="act">
+        <div class="act-lbl">★ 动手实验</div>
+        <div class="act-txt">各组 3 分钟路演"AI 解决方案"，评选最具社会价值奖和最具创新奖。</div>
+      </div>
+    </div>
+    <div class="pair-card rv d3">
+      <div class="pc-num">课 10 · 90分钟</div>
+      <h3>我的 AI 作品集——毕业展示</h3>
+      <div class="sub">↳ 综合创作 · 时间胶囊 · 未来宣言</div>
+      <div class="desc">5类选题：AI 科普漫画 / 助手设计 / 创新方案 / AI 艺术 / 个人成长册。颁发探索者证书。</div>
+      <div class="act">
+        <div class="act-lbl">★ 仪式感</div>
+        <div class="act-txt">写下未来宣言，封入时间胶囊，约定 5 年后拆封 🚀</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     HANDS-ON LAB HIGHLIGHTS
+     ==================================================== -->
+<section class="sec alt" id="s9">
+  <div class="eyebrow rv">动手实验室</div>
+  <h2 class="rv d1"><em>体验→模仿→创造</em>，每节课都能带走作品</h2>
+
+  <div class="lab-wrap" style="margin-top:var(--g3)">
+    <div class="lab-big rv d2">
+      <div class="big-n">25+</div>
+      <div class="big-l">动手实验项目</div>
+      <div class="big-d">涵盖 AI 对话、图像训练、神经网络、生成创作、强化学习、Agent 协作六大领域</div>
+    </div>
+    <div class="lab-list">
+      <div class="lab-row rv d2">
+        <div class="ln">01</div>
+        <div class="lt">训练"剪刀石头布"手势识别 AI，实时与 AI 对战</div>
+        <div class="ll">第2课</div>
+      </div>
+      <div class="lab-row rv d3">
+        <div class="ln">02</div>
+        <div class="lt">Prompt 工程：3种提示方式对比输出质量，感受"问得好才答得好"</div>
+        <div class="ll">第3课</div>
+      </div>
+      <div class="lab-row rv d4">
+        <div class="ln">03</div>
+        <div class="lt">TensorFlow Playground 调参竞赛，最少神经元分开数据点</div>
+        <div class="ll">第4课</div>
+      </div>
+      <div class="lab-row rv d5">
+        <div class="ln">04</div>
+        <div class="lt">AI 绘画：为超级英雄生成形象，创作 4 格漫画故事</div>
+        <div class="ll">第5课</div>
+      </div>
+      <div class="lab-row rv d6">
+        <div class="ln">05</div>
+        <div class="lt">设计迷宫关卡与奖励规则，观察强化学习 AI 的行为策略</div>
+        <div class="ll">第6课</div>
+      </div>
+      <div class="lab-row rv d7">
+        <div class="ln">06</div>
+        <div class="lt">4 人 Agent 团队角色扮演，合力完成科技节方案路演</div>
+        <div class="ll">第7课</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     EVALUATION SCORECARD
+     ==================================================== -->
+<section class="sec" id="s10">
+  <div class="eyebrow rv">课程评估</div>
+  <h2 class="rv d1">多维度<em style="font-style:normal;color:var(--accent)">评分报告</em></h2>
+
+  <div class="score-wrap">
+    <div class="score-total rv d2">
+      <div class="big-s">8.8</div>
+      <div class="oof">/ 10 综合评分</div>
+      <div class="sdesc">覆盖知识体系、趣味互动、前沿性、伦理引导、教学可操作性等 8 个维度</div>
+    </div>
+    <div class="score-bars">
+      <div class="sb-row rv d2">
+        <div class="sb-name">趣味性与互动性</div>
+        <div class="sb-track"><div class="sb-fill" data-w="95%"></div></div>
+        <div class="sb-val">9.5</div>
+      </div>
+      <div class="sb-row rv d3">
+        <div class="sb-name">知识体系完整性</div>
+        <div class="sb-track"><div class="sb-fill" data-w="90%"></div></div>
+        <div class="sb-val">9.0</div>
+      </div>
+      <div class="sb-row rv d4">
+        <div class="sb-name">前沿性与时代感</div>
+        <div class="sb-track"><div class="sb-fill" data-w="90%"></div></div>
+        <div class="sb-val">9.0</div>
+      </div>
+      <div class="sb-row rv d5">
+        <div class="sb-name">动手能力培养</div>
+        <div class="sb-track"><div class="sb-fill" data-w="90%"></div></div>
+        <div class="sb-val">9.0</div>
+      </div>
+      <div class="sb-row rv d6">
+        <div class="sb-name">价值观与伦理</div>
+        <div class="sb-track"><div class="sb-fill" data-w="90%"></div></div>
+        <div class="sb-val">9.0</div>
+      </div>
+      <div class="sb-row rv d7">
+        <div class="sb-name">年龄适配性</div>
+        <div class="sb-track"><div class="sb-fill" data-w="85%"></div></div>
+        <div class="sb-val">8.5</div>
+      </div>
+      <div class="sb-row rv d8">
+        <div class="sb-name">成长性与可持续</div>
+        <div class="sb-track"><div class="sb-fill" data-w="85%"></div></div>
+        <div class="sb-val">8.5</div>
+      </div>
+      <div class="sb-row rv d9">
+        <div class="sb-name">教学可操作性</div>
+        <div class="sb-track"><div class="sb-fill" data-w="80%"></div></div>
+        <div class="sb-val">8.0</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================
+     CLOSING CTA
+     ==================================================== -->
+<section class="sec alt" id="s11">
+  <div class="closing-label rv">准备好了吗</div>
+  <h2 class="rv d1">开启你的<br><em>AI 探索</em></h2>
+  <p class="close-desc rv d2">
+    每一节课都是一次冒险，每一个项目都是一次创造。<br>
+    10节课，带领孩子触摸未来最重要的技术——<strong style="color:var(--t1)">在体验中激发兴趣，在创造中遇见自己。</strong>
+  </p>
+  <div class="pills-row rv d3">
+    <span class="pill">AI 历史</span><span class="pill">计算机视觉</span>
+    <span class="pill">自然语言处理</span><span class="pill">神经网络</span>
+    <span class="pill">生成式 AI</span><span class="pill">强化学习</span>
+    <span class="pill">AI Agent</span><span class="pill">AI 伦理</span>
+    <span class="pill">行业应用</span><span class="pill">毕业创作</span>
+  </div>
+  <div style="display:flex;justify-content:center;">
+    <div class="quote rv d4">
+      <p>"不是教孩子'学 AI'，而是让 AI 成为他们探索世界的新工具。"</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- Footer -->
+<footer>
+  <span>AI少年启航 · 课程简报 · 2025</span>
+  <span>10节课 · 8–14岁 · 综合评分 8.8/10</span>
+</footer>
+
+
+<!-- ====================================================
+     JAVASCRIPT — scroll animations + progress + nav
+     ==================================================== -->
+<script>
+// === PROGRESS BAR ===
+const prog = document.getElementById('prog');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  prog.style.width = Math.min(pct, 100) + '%';
+}, { passive: true });
+
+// === INTERSECTION OBSERVER — reveal on scroll ===
+const rv = document.querySelectorAll('.rv');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      // Animate score bars when they enter view
+      e.target.querySelectorAll('.sb-fill[data-w]').forEach(bar => {
+        bar.style.width = bar.dataset.w;
+      });
+    }
+  });
+}, { threshold: 0.12 });
+rv.forEach(el => observer.observe(el));
+
+// Also trigger score bars when their parent comes in
+document.querySelectorAll('.sb-fill[data-w]').forEach(bar => {
+  const sbObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        setTimeout(() => { e.target.style.width = e.target.dataset.w; }, 200);
+        sbObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  sbObserver.observe(bar);
+});
+
+// === ACTIVE NAV HIGHLIGHT ===
+const secs = document.querySelectorAll('section[id]');
+const navAs = document.querySelectorAll('#topnav .nav-links a');
+const navObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navAs.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+      });
+    }
+  });
+}, { threshold: 0.4 });
+secs.forEach(s => navObs.observe(s));
+</script>
+</body>
+</html>
